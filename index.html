@@ -83,9 +83,12 @@
 
     <!-- Form Presensi Kehadiran Pegawai -->
     <div class="card mb-4 shadow-sm no-print">
-      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h6 class="fw-bold mb-0">📝 Formulir Presensi Pegawai</h6>
-        <span id="statusVerifikasi" class="badge bg-warning text-dark">🔐 Masukkan NIP / PIN</span>
+        <div class="d-flex align-items-center gap-2">
+          <span id="statusVerifikasi" class="badge bg-warning text-dark">🔐 Masukkan NIP / PIN</span>
+          <button type="button" id="btnGantiAkun" class="btn btn-sm btn-light py-0 px-2 fw-bold d-none" onclick="bukaKunciPerangkat()">🔓 Ganti Akun</button>
+        </div>
       </div>
       <div class="card-body">
         <form id="formAbsensi" onsubmit="kirimAbsensi(event)">
@@ -239,9 +242,11 @@
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6c6oOJxMJ2fzky0gkXqcMHaU8N2OK-OxcI-FiU2I7ZRQO97rLuqN6YtYRSLWVyXfWmg/exec";
+    const STORAGE_KEY_PEGAWAI = "SMAN7_ABSEN_P3K_KUNCI_PEGAWAI";
 
     let rawAbsensiData = [];
     let isPinVerified = false;
+    let isPerangkatTerkunci = false;
 
     window.onload = function() {
       mulaiKamera();
@@ -249,9 +254,76 @@
       muatDataAbsensi();
       updateTanggalTtD();
       updateIdentitasTtD();
+      terapkanKunciPerangkatJikaAda();
     };
 
+    function simpanKunciPerangkat(nama, nip) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PEGAWAI, JSON.stringify({
+          nama: String(nama || "").trim(),
+          nip: String(nip || "").trim(),
+          locked: true
+        }));
+        isPerangkatTerkunci = true;
+        setStatusKunciUI(true);
+      } catch (err) {
+        console.warn("Gagal menyimpan kunci perangkat:", err);
+      }
+    }
+
+    function setStatusKunciUI(terkunci) {
+      const selectNama = document.getElementById('selectNama');
+      const inputNIP = document.getElementById('inputNIP');
+      const btnGanti = document.getElementById('btnGantiAkun');
+
+      if (selectNama) selectNama.disabled = !!terkunci;
+      if (inputNIP) inputNIP.readOnly = !!terkunci;
+      if (btnGanti) btnGanti.classList.toggle('d-none', !terkunci);
+    }
+
+    function terapkanKunciPerangkatJikaAda() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PEGAWAI);
+        if (!raw) return;
+
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.locked || !saved.nama || !saved.nip) return;
+
+        const selectNama = document.getElementById('selectNama');
+        const inputNIP = document.getElementById('inputNIP');
+        if (!selectNama || !inputNIP) return;
+
+        const opsiCocok = Array.from(selectNama.options).find(
+          opt => opt.value === saved.nama && (opt.getAttribute('data-nip') || '').trim() === String(saved.nip).trim()
+        );
+
+        if (opsiCocok) {
+          selectNama.value = saved.nama;
+          inputNIP.value = String(saved.nip).trim();
+          isPerangkatTerkunci = true;
+          setStatusKunciUI(true);
+          verifikasiPIN();
+        }
+      } catch (err) {
+        console.warn("Gagal memuat kunci perangkat:", err);
+      }
+    }
+
+    function bukaKunciPerangkat() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_PEGAWAI);
+      } catch (err) {
+        console.warn("Gagal menghapus kunci perangkat:", err);
+      }
+      isPerangkatTerkunci = false;
+      setStatusKunciUI(false);
+      document.getElementById('selectNama').value = '';
+      document.getElementById('inputNIP').value = '';
+      verifikasiPIN();
+    }
+
     function resetVerifikasiPIN() {
+      if (isPerangkatTerkunci) return;
       document.getElementById('inputNIP').value = '';
       verifikasiPIN();
     }
@@ -278,10 +350,16 @@
 
       if (inputNIP === nipValid) {
         statusBadge.className = "badge bg-success";
-        statusBadge.innerText = "✅ PIN Valid / Terverifikasi";
+        statusBadge.innerText = isPerangkatTerkunci
+          ? "✅ PIN Valid / Terkunci di HP Ini"
+          : "✅ PIN Valid / Terverifikasi";
         btnSubmit.disabled = false;
         btnSubmit.innerText = "📷 Ambil Foto & Simpan Presensi Ke Spreadsheet";
         isPinVerified = true;
+
+        if (!isPerangkatTerkunci) {
+          simpanKunciPerangkat(selectNama.value, nipValid);
+        }
       } else {
         statusBadge.className = "badge bg-danger";
         statusBadge.innerText = "❌ PIN / NIP Salah";
@@ -541,14 +619,18 @@
       })
       .then(() => {
         alert(`✅ Presensi ${tipeVal} BERHASIL disimpan!`);
-        document.getElementById('inputNIP').value = '';
+        if (!isPerangkatTerkunci) {
+          document.getElementById('inputNIP').value = '';
+        }
         document.getElementById('fotoBase64').value = '';
         verifikasiPIN();
         setTimeout(muatDataAbsensi, 1500);
       })
       .catch(() => {
         alert(`✅ Presensi ${tipeVal} BERHASIL disimpan!`);
-        document.getElementById('inputNIP').value = '';
+        if (!isPerangkatTerkunci) {
+          document.getElementById('inputNIP').value = '';
+        }
         document.getElementById('fotoBase64').value = '';
         verifikasiPIN();
         setTimeout(muatDataAbsensi, 1500);
