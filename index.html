@@ -16,8 +16,10 @@
     .img-geotag { width: 65px; height: 65px; object-fit: cover; border-radius: 4px; border: 1px solid #000; cursor: pointer; }
     .info-geotag-cetak { display: none; font-size: 8px; color: #000; margin-top: 2px; line-height: 1.1; }
 
-    .ttd-container { display: none; margin-top: 30px; page-break-inside: avoid; break-inside: avoid; }
-    .ttd-box { width: 45%; text-align: left; font-size: 11px; color: #000; line-height: 1.45; }
+    .ttd-container { display: none; margin-top: 28px; page-break-inside: avoid; break-inside: avoid; }
+    .ttd-box { width: 46%; text-align: center; font-size: 11px; color: #000; line-height: 1.45; }
+    .ttd-spacer-kiri { height: 64px; }
+    .ttd-spacer-kanan { height: 48px; }
 
     /* CSS Format Cetak / PDF Multi-Halaman */
     @page {
@@ -49,12 +51,15 @@
         display: flex !important;
         justify-content: space-between !important;
         align-items: flex-start !important;
-        gap: 16px !important;
-        margin-top: 25px !important;
+        gap: 20px !important;
+        padding: 0 18px !important;
+        margin-top: 24px !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      .ttd-box { width: 45% !important; text-align: left !important; font-size: 11px !important; color: #000 !important; }
+      .ttd-box { width: 46% !important; text-align: center !important; font-size: 11px !important; color: #000 !important; }
+      .ttd-spacer-kiri { height: 64px !important; }
+      .ttd-spacer-kanan { height: 48px !important; }
     }
   </style>
 </head>
@@ -212,7 +217,7 @@
           <div class="ttd-box">
             <div>Mengetahui,</div>
             <div>Pegawai P3K Paruh Waktu,</div>
-            <br><br><br>
+            <div class="ttd-spacer-kiri"></div>
             <div id="namaPegawaiTtD" class="fw-bold text-decoration-underline">-</div>
             <div id="nipPegawaiTtD">NIP. -</div>
           </div>
@@ -220,8 +225,8 @@
           <div class="ttd-box">
             <div>Ditetapkan : Tangerang Selatan</div>
             <div>Pada tanggal : <span id="tglCetakTtD">...</span></div>
-            <div class="mt-2">Kepala,</div>
-            <br><br><br>
+            <div class="mt-1">Kepala,</div>
+            <div class="ttd-spacer-kanan"></div>
             <div class="fw-bold text-decoration-underline">Muhaji Joko Tingkir, S.Pd, M.Si</div>
             <div>Pembina Tk I, IV/b</div>
             <div>NIP. 197107232005011005</div>
