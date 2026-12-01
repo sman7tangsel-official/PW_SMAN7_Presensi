@@ -17,9 +17,10 @@
     .info-geotag-cetak { display: none; font-size: 8px; color: #000; margin-top: 2px; line-height: 1.1; }
 
     .ttd-container { display: none; margin-top: 28px; page-break-inside: avoid; break-inside: avoid; }
-    .ttd-box { width: 46%; text-align: center; font-size: 11px; color: #000; line-height: 1.45; }
+    .ttd-box { width: 44%; text-align: left; font-size: 11px; color: #000; line-height: 1.45; }
     .ttd-spacer-kiri { height: 64px; }
-    .ttd-spacer-kanan { height: 48px; }
+    .ttd-spacer-kanan { height: 46px; }
+    .ttd-nama-cetak { font-weight: bold; }
 
     /* CSS Format Cetak / PDF Multi-Halaman */
     @page {
@@ -51,15 +52,16 @@
         display: flex !important;
         justify-content: space-between !important;
         align-items: flex-start !important;
-        gap: 20px !important;
-        padding: 0 18px !important;
+        gap: 24px !important;
+        padding: 0 24px !important;
         margin-top: 24px !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
-      .ttd-box { width: 46% !important; text-align: center !important; font-size: 11px !important; color: #000 !important; }
+      .ttd-box { width: 44% !important; text-align: left !important; font-size: 11px !important; color: #000 !important; line-height: 1.45 !important; }
       .ttd-spacer-kiri { height: 64px !important; }
-      .ttd-spacer-kanan { height: 48px !important; }
+      .ttd-spacer-kanan { height: 46px !important; }
+      .ttd-nama-cetak { font-weight: bold !important; text-decoration: none !important; }
     }
   </style>
 </head>
@@ -221,16 +223,16 @@
             <div>Mengetahui,</div>
             <div>Pegawai P3K Paruh Waktu,</div>
             <div class="ttd-spacer-kiri"></div>
-            <div id="namaPegawaiTtD" class="fw-bold text-decoration-underline">-</div>
+            <div id="namaPegawaiTtD" class="ttd-nama-cetak">-</div>
             <div id="nipPegawaiTtD">NIP. -</div>
           </div>
 
           <div class="ttd-box">
-            <div>Ditetapkan : Tangerang Selatan</div>
-            <div>Pada tanggal : <span id="tglCetakTtD">...</span></div>
-            <div class="mt-1">Kepala,</div>
+            <div>Ditetapkan: Tangerang Selatan</div>
+            <div>Pada tanggal: <span id="tglCetakTtD">...</span></div>
+            <div>Kepala,</div>
             <div class="ttd-spacer-kanan"></div>
-            <div class="fw-bold text-decoration-underline">Muhaji Joko Tingkir, S.Pd, M.Si</div>
+            <div class="ttd-nama-cetak">Muhaji Joko Tingkir, S.Pd, M.Si</div>
             <div>Pembina Tk I, IV/b</div>
             <div>NIP. 197107232005011005</div>
           </div>
@@ -391,7 +393,7 @@
 
     function updateTanggalTtD() {
       const sekarang = new Date();
-      const opsi = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' };
+      const opsi = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' };
       document.getElementById('tglCetakTtD').innerText = sekarang.toLocaleDateString('id-ID', opsi);
     }
 
