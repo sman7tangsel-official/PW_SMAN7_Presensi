@@ -204,7 +204,7 @@
                 <th style="width: 14%;">NIP</th>
                 <th style="width: 17%;">NAMA PEGAWAI</th>
                 <th style="width: 7%;">STATUS</th>
-                <th style="width: 12%;">KOORDINAT LOKASI</th>
+                <th style="width: 12%;">TEMPAT / INSTANSI</th>
                 <th style="width: 14%;">FOTO GEOTAG</th>
               </tr>
             </thead>
@@ -245,6 +245,7 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6c6oOJxMJ2fzky0gkXqcMHaU8N2OK-OxcI-FiU2I7ZRQO97rLuqN6YtYRSLWVyXfWmg/exec";
     const STORAGE_KEY_PEGAWAI = "SMAN7_ABSEN_P3K_KUNCI_PEGAWAI";
+    const NAMA_INSTANSI = "SMAN 7 KOTA TANGERANG SELATAN";
 
     let rawAbsensiData = [];
     let isPinVerified = false;
@@ -559,7 +560,7 @@
           <td>${row.nip || '-'}</td>
           <td>${row.nama || '-'}</td>
           <td><span class="badge bg-success">Hadir</span></td>
-          <td>${row.lokasi || '-'}</td>
+          <td>${NAMA_INSTANSI}</td>
           <td>${elementFoto}</td>
         `;
         tbody.appendChild(tr);
