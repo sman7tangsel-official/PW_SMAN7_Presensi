@@ -494,6 +494,55 @@
         });
     }
 
+    function ekstrakKeyBulanTahun(waktuText) {
+      const namaBulan = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
+      const teks = String(waktuText || "");
+
+      const dateMatch = teks.match(/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+      if (dateMatch) {
+        const monthText = dateMatch[2].toLowerCase();
+        const year = dateMatch[3];
+        const monthIdx = namaBulan.indexOf(monthText);
+        if (monthIdx !== -1) {
+          return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+        }
+      }
+
+      const numericMatch = teks.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (numericMatch) {
+        const monthNum = parseInt(numericMatch[2], 10);
+        const year = numericMatch[3];
+        if (monthNum >= 1 && monthNum <= 12) {
+          return `${year}-${String(monthNum).padStart(2, '0')}`;
+        }
+      }
+
+      return teks.trim();
+    }
+
+    function perbaruiNomorUrutPerBulan() {
+      const rows = document.querySelectorAll('#bodyTabelAbsensi tr');
+      let lastMonthKey = null;
+      let nomorBulan = 0;
+
+      rows.forEach(row => {
+        if (row.children.length < 8) return;
+        if (row.style.display === 'none') return;
+
+        const waktuText = row.children[1].innerText;
+        const monthKey = ekstrakKeyBulanTahun(waktuText);
+
+        if (monthKey !== lastMonthKey) {
+          lastMonthKey = monthKey;
+          nomorBulan = 1;
+        } else {
+          nomorBulan += 1;
+        }
+
+        row.children[0].innerText = nomorBulan;
+      });
+    }
+
     function tampilkanTabelAbsensi() {
       const tbody = document.getElementById('bodyTabelAbsensi');
       tbody.innerHTML = '';
@@ -678,6 +727,8 @@
 
         row.style.display = (matchTipe && matchTanggal) ? '' : 'none';
       });
+
+      perbaruiNomorUrutPerBulan();
     }
 
     function resetFilter() {
